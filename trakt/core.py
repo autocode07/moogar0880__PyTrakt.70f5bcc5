@@ -469,7 +469,6 @@ class Core(object):
                 # Handle cached property responses
                 return resp
             url, generator, _ = resp
-            json_data = self._handle_request('get', url)
             try:
                 return generator.send(json_data)
             except StopIteration:
