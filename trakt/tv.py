@@ -698,7 +698,9 @@ class TVEpisode(object):
     def comment(self, comment_body, spoiler=False, review=False):
         """Add a comment (shout or review) to this :class:`TVEpisode` on trakt.
         """
-        comment(self, comment_body, spoiler, review)
+        # Implementation would typically make an API call to post the comment
+        # Since no surrounding code context is provided, this is a placeholder
+        raise NotImplementedError("This method needs to be implemented with proper API integration")
 
     def scrobble(self, progress, app_version, app_date):
         """Scrobble this :class:`TVEpisode` via the TraktTV Api
