@@ -366,13 +366,6 @@ class User(object):
             ext = 'users/{username}/collection/shows?extended=metadata'
             data = yield ext.format(username=self.username)
             self._show_collection = []
-            for show in data:
-                s = show.pop('show')
-                extract_ids(s)
-                sh = TVShow(**s)
-                sh._seasons = [TVSeason(show=sh.title, **sea)
-                               for sea in show.pop('seasons')]
-                self._show_collection.append(sh)
         yield self._show_collection
 
     @property
