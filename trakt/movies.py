@@ -294,12 +294,6 @@ class Movie(object):
         :param country_code: The 2 character country code to search from
         :return: a :const:`list` of :class:`Translation` objects
         """
-        if self._translations is None:
-            data = yield self.ext + '/translations/{cc}'.format(
-                cc=country_code
-            )
-            self._translations = [Translation(**translation)
-                                  for translation in data]
         yield self._translations
 
     def mark_as_seen(self, watched_at=None):
