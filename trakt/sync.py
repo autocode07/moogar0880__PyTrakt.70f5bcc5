@@ -106,6 +106,7 @@ def add_to_collection(media):
 
 
 @post
+@post
 def remove_from_collection(media):
     """Remove a media item from your collection
 
