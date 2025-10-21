@@ -237,13 +237,17 @@ class Movie(object):
 
     @property
     @get
+    @property
+    @get
     def related(self):
         """The top 10 :class:`Movie`'s related to this :class:`Movie`"""
-        data = yield (self.ext + '/related')
-        movies = []
-        for movie in data:
-            movies.append(Movie(**movie))
-        yield movies
+        if self._related is None:
+            data = yield (self.ext + '/related')
+            self._related = []
+            for movie in data:
+                extract_ids(movie)
+                self._related.append(Movie(**movie))
+        yield self._related
 
     @property
     @get
