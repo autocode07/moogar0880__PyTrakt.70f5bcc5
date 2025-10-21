@@ -49,10 +49,6 @@ class Person(object):
     def ext_movie_credits(self):
         return self.ext + '/movies'
 
-    @property
-    def ext_tv_credits(self):
-        return self.ext + '/shows'
-
     @get
     def _get(self):
         data = yield self.ext_full
