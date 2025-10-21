@@ -115,14 +115,6 @@ class Movie(object):
         """
         return search(title, search_type='movie', year=year)
 
-    @get
-    def _get(self):
-        """Handle getting this :class:`Movie`'s data from trakt and building
-        our attributes from the returned data
-        """
-        data = yield self.ext_full
-        self._build(data)
-
     def _build(self, data):
         """Build this :class:`Movie` object with the data in *data*"""
         extract_ids(data)
@@ -163,23 +155,6 @@ class Movie(object):
     def cast(self):
         """All of the cast members that worked on this :class:`Movie`"""
         return [p for p in self.people if getattr(p, 'character')]
-
-    @property
-    @get
-    def comments(self):
-        """All comments (shouts and reviews) for this :class:`Movie`. Most
-        recent comments returned first.
-        """
-        # TODO (jnappi) Pagination
-        from trakt.users import User
-        data = yield (self.ext + '/comments')
-        self._comments = []
-        for com in data:
-            user = User(**com.get('user'))
-            self._comments.append(
-                Comment(user=user, **{k: com[k] for k in com if k != 'user'})
-            )
-        yield self._comments
 
     @property
     def crew(self):
@@ -273,35 +248,6 @@ class Movie(object):
         """Dismiss this movie from showing up in Movie Recommendations"""
         dismiss_recommendation(title=self.title)
 
-    @get
-    def get_releases(self, country_code='us'):
-        """Returns all :class:`Release`s for a movie including country,
-        certification, and release date.
-
-        :param country_code: The 2 character country code to search from
-        :return: a :const:`list` of :class:`Release` objects
-        """
-        if self._releases is None:
-            data = yield self.ext + '/releases/{cc}'.format(cc=country_code)
-            self._releases = [Release(**release) for release in data]
-        yield self._releases
-
-    @get
-    def get_translations(self, country_code='us'):
-        """Returns all :class:`Translation`s for a movie, including language
-        and translated values for title, tagline and overview.
-
-        :param country_code: The 2 character country code to search from
-        :return: a :const:`list` of :class:`Translation` objects
-        """
-        if self._translations is None:
-            data = yield self.ext + '/translations/{cc}'.format(
-                cc=country_code
-            )
-            self._translations = [Translation(**translation)
-                                  for translation in data]
-        yield self._translations
-
     def mark_as_seen(self, watched_at=None):
         """Add this :class:`Movie`, watched outside of trakt, to your library.
         """
@@ -368,11 +314,6 @@ class Movie(object):
         return {'movie': dict(title=self.title,
                               year=self.year,
                               **self.ids)}
-
-    def to_json(self):
-        return {'movies': [dict(title=self.title,
-                                year=self.year,
-                                **self.ids)]}
 
     def __str__(self):
         """String representation of a :class:`Movie`"""
