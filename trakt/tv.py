@@ -421,6 +421,8 @@ class TVSeason(object):
         yield self._comments
 
     @property
+    @property
+    @get
     def episodes(self):
         """A list of :class:`TVEpisode` objects representing all of the
         Episodes in this :class:`TVSeason`. Because there is no "Get all
@@ -428,15 +430,14 @@ class TVSeason(object):
         """
         if self._episodes is None:
             self._episodes = []
-            index = 1
-            while True:  # Dangerous? Perhaps, but it works
-                try:
-                    ep = self._episode_getter(index)
-                    self._episodes.append(ep)
-                except (NotFoundException, TypeError):
+            episode_num = 1
+            while True:
+                episode = yield self._episode_getter(episode_num)
+                if episode is None:
                     break
-                index += 1
-        return self._episodes
+                self._episodes.append(episode)
+                episode_num += 1
+        yield self._episodes
 
     @get
     def _episode_getter(self, episode):
